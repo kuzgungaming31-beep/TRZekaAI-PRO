@@ -3,10 +3,8 @@ import streamlit as st
 from google import genai
 from google.genai import types
 
-# Sayfa Ayarları
 st.set_page_config(page_title="TRZekaAI PRO | Yapay Zekânın En Güçlü Hâli", page_icon="🇹🇷", layout="wide")
 
-# API Anahtarını Şifreli Kasadan Okuma
 try:
     API_KEY = st.secrets["API_KEY"]
 except Exception:
@@ -15,7 +13,6 @@ except Exception:
 
 client = genai.Client(api_key=API_KEY)
 
-# Oturum Hafızaları
 if "mesajlar" not in st.session_state:
     st.session_state.mesajlar = []
 if "aktif_sayfa" not in st.session_state:
@@ -27,10 +24,8 @@ if "kullanici_adi" not in st.session_state:
 if "konusma_stili" not in st.session_state:
     st.session_state.konusma_stili = "Samimi Kanka & PRO Uzman"
 
-# Fotoğraftaki Tasarımın Birebir CSS Kodları
 st.markdown("""
 <style>
-    /* Üst ve Alt Platform Simgelerini Gizleme */
     header[data-testid="stHeader"], #MainMenu, footer, div[data-testid="stStatusWidget"] {
         visibility: hidden !important;
         height: 0px !important;
@@ -38,8 +33,6 @@ st.markdown("""
     .stDeployButton, div[class*="viewerBadge"] {
         display: none !important;
     }
-
-    /* Ana Arka Plan: Sol Üst Kızıl-Siyah Türk Bayrağı, Sağ Taraf Neon Mavi Gece Atmosferi */
     .stApp {
         background: 
             radial-gradient(circle at 18% 15%, rgba(185, 28, 28, 0.42) 0%, rgba(127, 29, 29, 0.15) 28%, transparent 55%),
@@ -48,8 +41,6 @@ st.markdown("""
         color: #ffffff;
         font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
     }
-
-    /* Sol Yan Menü (Sidebar): Fotoğraftaki Koyu Gece Laciverti */
     section[data-testid="stSidebar"] {
         background-color: #050d1a !important;
         border-right: 1px solid rgba(56, 189, 248, 0.25);
@@ -58,8 +49,6 @@ st.markdown("""
     section[data-testid="stSidebar"] * {
         color: #e2e8f0;
     }
-
-    /* Sol Menüdeki Butonlar */
     section[data-testid="stSidebar"] .stButton > button {
         background: transparent;
         border: 1px solid transparent;
@@ -79,31 +68,25 @@ st.markdown("""
         color: #ffffff !important;
         box-shadow: 0 0 18px rgba(56, 189, 248, 0.35);
     }
-
-    /* Ana İçerik Alanını Tam Ortada Tutma */
     .block-container {
         max-width: 920px !important;
         margin: 0 auto !important;
         padding-top: 1rem !important;
     }
-
-    /* Üst Kahraman Alanı (Ay-Yıldız + TRZekaAI PRO + Atatürk & Anıtkabir Görünümü) */
     .hero-alan {
-        position: relative;
         text-align: center;
-        padding: 28px 20px 18px 20px;
+        padding: 24px 20px 16px 20px;
         border-radius: 24px;
-        margin-bottom: 18px;
-        overflow: hidden;
+        margin-bottom: 16px;
     }
     .ay-yildiz {
-        font-size: 3.2rem;
+        font-size: 3.1rem;
         color: #7dd3fc;
         text-shadow: 0 0 25px #38bdf8, 0 0 45px #0284c7;
         margin-bottom: -10px;
     }
     .ana-logo-yazi {
-        font-size: 3.6rem;
+        font-size: 3.5rem;
         font-weight: 900;
         font-style: italic;
         letter-spacing: -1px;
@@ -119,7 +102,7 @@ st.markdown("""
         text-shadow: 0 0 20px rgba(56, 189, 248, 0.8);
     }
     .ana-logo-pro {
-        font-size: 2.1rem;
+        font-size: 2rem;
         font-weight: 900;
         font-style: italic;
         color: #38bdf8;
@@ -134,8 +117,6 @@ st.markdown("""
         margin-top: 8px;
         opacity: 0.9;
     }
-
-    /* Ortadaki "Merhaba Burak!" Cam Kartı */
     .merhaba-kart {
         background: rgba(8, 24, 48, 0.72);
         border: 1px solid rgba(56, 189, 248, 0.45);
@@ -158,8 +139,6 @@ st.markdown("""
         color: #94a3b8;
         margin: 0;
     }
-
-    /* Ortadaki 4 Hızlı Görev Kartı Butonları */
     div[data-testid="column"] .stButton > button {
         background: rgba(7, 25, 52, 0.78) !important;
         border: 1.5px solid rgba(56, 189, 248, 0.55) !important;
@@ -180,8 +159,6 @@ st.markdown("""
         box-shadow: 0 0 25px rgba(56, 189, 248, 0.55) !important;
         transform: translateY(-3px) !important;
     }
-
-    /* Sohbet Mesaj Balonları */
     div[data-testid="stChatMessage"] {
         background: rgba(8, 25, 50, 0.82);
         border: 1px solid rgba(56, 189, 248, 0.4);
@@ -190,8 +167,6 @@ st.markdown("""
         margin-bottom: 12px;
         backdrop-filter: blur(8px);
     }
-
-    /* Alttaki Neon Işıklı "Mesajını yaz..." Kutusu */
     div[data-testid="stChatInput"] {
         background: transparent !important;
     }
@@ -208,9 +183,7 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ================= SOL YAN MENÜ (FOTOĞRAFTAKİ BİREBİR DÜZEN) =================
 with st.sidebar:
-    # Sol Üst TRZekaAI PRO Özel Logo Kartı
     st.markdown("""
     <div style="background: linear-gradient(135deg, rgba(185,28,28,0.45) 0%, rgba(7,25,52,0.95) 60%, rgba(14,165,233,0.35) 100%);
                 border: 1px solid rgba(56,189,248,0.4); border-radius: 14px; padding: 14px; text-align: center; margin-bottom: 18px;">
@@ -222,7 +195,6 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-    # Sol Menü Navigasyon Butonları
     if st.button("🏠   Yeni Sohbet", use_container_width=True):
         st.session_state.mesajlar = []
         st.session_state.aktif_sayfa = "Yeni Sohbet"
@@ -240,10 +212,9 @@ with st.sidebar:
     if st.button("⚙️   Ayarlar", use_container_width=True):
         st.session_state.aktif_sayfa = "Ayarlar"
 
-    st.markdown("<div style='height: 90px;'></div>", unsafe_allow_html=True)
+    st.markdown("<div style='height: 75px;'></div>", unsafe_allow_html=True)
     st.markdown("<hr style='border-color: rgba(56,189,248,0.2); margin: 10px 0;'>", unsafe_allow_html=True)
 
-    # Sol Alt Kullanıcı Profili ("Burak • Çevrimiçi")
     st.markdown(f"""
     <div style="display: flex; align-items: center; gap: 12px; padding: 8px 6px;">
         <div style="width: 42px; height: 42px; border-radius: 50%; background: rgba(14,165,233,0.2);
@@ -261,7 +232,6 @@ with st.sidebar:
     </div>
     """, unsafe_allow_html=True)
 
-# ================= ÜST KAHRAMAN BÖLÜMÜ (AY-YILDIZ & TRZekaAI PRO) =================
 st.markdown("""
 <div class="hero-alan">
     <div class="ay-yildiz">☪️</div>
@@ -269,3 +239,25 @@ st.markdown("""
         <span class="ana-logo-tr">TRZeka</span><span class="ana-logo-ai">AI</span>
     </div>
     <div class="ana-logo-pro">PRO</div>
+    <div class="slogan-cizgi">——— &nbsp; Yapay zekânın en güçlü hâli. &nbsp; ———</div>
+</div>
+""", unsafe_allow_html=True)
+
+if st.session_state.aktif_sayfa == "Ayarlar":
+    st.markdown("### ⚙️ TRZekaAI PRO Ayarları")
+    yeni_isim = st.text_input("Ekranda Görünecek İsmin:", value=st.session_state.kullanici_adi)
+    yeni_stil = st.selectbox("Yapay Zeka Konuşma Tarzı:", ["Samimi Kanka & PRO Uzman", "Yazılım & Kodlama Dehası", "Ciddi & Akademik Asistan"])
+    if st.button("💾 Ayarları Kaydet ve Sohbete Dön"):
+        st.session_state.kullanici_adi = yeni_isim
+        st.session_state.konusma_stili = yeni_stil
+        st.session_state.aktif_sayfa = "Yeni Sohbet"
+        st.rerun()
+    st.stop()
+
+if st.session_state.aktif_sayfa == "Sohbetlerim":
+    st.markdown("### 🕒 Aktif Oturum Geçmişi")
+    if len(st.session_state.mesajlar) == 0:
+        st.info("Henüz bir sohbet başlatmadın kankam. Yeni Sohbet'e geçip ilk mesajını yazabilirsin!")
+    else:
+        st.success(f"Şu anki oturumda toplam {len(st.session_state.mesajlar)} mesaj bulunuyor.")
+    if st.button("🏠 Sohbet Ekranına Dön"):
