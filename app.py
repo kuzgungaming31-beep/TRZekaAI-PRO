@@ -196,3 +196,15 @@ if girdi:
             with st.spinner("⚡ Düşünüyor..."):
                 cevap = client.models.generate_content(
                     model="gemini-3.5-flash-lite",
+                model="gemini-3.5-flash-lite",
+                contents=icerik,
+                config=types.GenerateContentConfig(
+                    system_instruction="Sen TRZekaAI GOLD'sun. Net, doğal ve akıcı Türkçe konuş. Kısa sorulara 1-2 cümlelik net cevap ver.",
+                    temperature=0.6
+                )
+            )
+            st.markdown(cevap.text)
+            ses_verisi = seslendir(cevap.text, st.session_state.ses) if st.session_state.sesli else None
+            if ses_verisi:
+                st.audio(ses_verisi, format="audio/mp3", autoplay=True)
+            st.session_state.mesajlar.append({"rol": "assistant", "icerik": cevap.text, "ses": ses_verisi})
