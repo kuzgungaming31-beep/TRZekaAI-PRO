@@ -101,9 +101,9 @@ def resim_yap(istek):
         contents=istek,
         config=types.GenerateContentConfig(response_modalities=["IMAGE"])
     )
-    for p in yanit.candidates[0].content.parts:
-        if p.inline_data:
-            return p.inline_data.data
+    for parca in yanit.candidates[0].content.parts:
+        if parca.inline_data:
+            return parca.inline_data.data
     return None
 
 with st.sidebar:
