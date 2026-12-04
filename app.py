@@ -196,7 +196,6 @@ if girdi:
             with st.spinner("⚡ Düşünüyor..."):
                 cevap = client.models.generate_content(
                     model="gemini-3.5-flash-lite",
-                model="gemini-3.5-flash-lite",
                 contents=icerik,
                 config=types.GenerateContentConfig(
                     system_instruction="Sen TRZekaAI GOLD'sun. Net, doğal ve akıcı Türkçe konuş. Kısa sorulara 1-2 cümlelik net cevap ver.",
