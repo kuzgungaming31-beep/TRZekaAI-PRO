@@ -1,6 +1,7 @@
+import io
 import time
 import streamlit as st
-import streamlit.components.v1 as components
+from gtts import gTTS
 from google import genai
 from google.genai import types
 
@@ -20,44 +21,89 @@ st.markdown("""
     section[data-testid="stSidebar"] .stButton > button { background: transparent; border: 1px solid transparent; border-radius: 12px; color: #e2e8f0 !important; text-align: left !important; justify-content: flex-start !important; padding: 11px 15px; }
     section[data-testid="stSidebar"] .stButton > button:hover { background: rgba(245,158,11,0.22); border: 1px solid #fbbf24; color: #fbbf24 !important; }
     .block-container { max-width: 900px !important; margin: 0 auto !important; padding-top: 1rem !important; }
+    div[data-testid="column"] .stButton > button { background: rgba(10,20,40,0.85) !important; border: 1.5px solid rgba(251,191,36,0.6) !important; border-radius: 16px !important; height: 108px !important; color: #fff !important; font-weight: 600 !important; white-space: pre-line !important; }
+    div[data-testid="column"] .stButton > button:hover { border-color: #fbbf24 !important; box-shadow: 0 0 22px rgba(251,191,36,0.5) !important; transform: translateY(-2px) !important; }
     div[data-testid="stChatMessage"] { background: rgba(10,22,44,0.85); border: 1px solid rgba(251,191,36,0.45); border-radius: 18px; }
     div[data-testid="stChatInput"] > div { background-color: rgba(6,14,28,0.95) !important; border: 1.5px solid #fbbf24 !important; border-radius: 30px !important; }
     div[data-testid="stChatInput"] textarea { color: #fff !important; }
 </style>
 """, unsafe_allow_html=True)
 
-def turkce_seslendir(metin):
-    temiz = metin.replace('"', '').replace("'", "").replace("\n", " ").replace("*", "")[:500]
-    components.html(f"<script>window.speechSynthesis.cancel(); var u = new SpeechSynthesisUtterance('{temiz}'); u.lang = 'tr-TR'; u.rate = 1.1; window.speechSynthesis.speak(u);</script>", height=0)
+def net_ses_olustur(metin):
+    temiz = metin.replace("*", "").replace("#", "").replace("`", "")
+    ses_dosyasi = io.BytesIO()
+    tts = gTTS(text=temiz, lang="tr", slow=False)
+    tts.write_to_fp(ses_dosyasi)
+    ses_dosyasi.seek(0)
+    return ses_dosyasi
 
 with st.sidebar:
     st.markdown("<div style='background:linear-gradient(135deg,rgba(185,28,28,0.45),rgba(10,20,40,0.95),rgba(245,158,11,0.35));border:1.5px solid #fbbf24;border-radius:14px;padding:12px;text-align:center;margin-bottom:14px;'><div style='font-size:1.3rem;'>☪️</div><div style='font-size:1.2rem;font-weight:900;font-style:italic;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:0.7rem;background:#fbbf24;color:#000;padding:2px 6px;border-radius:6px;'>GOLD</span></div></div>", unsafe_allow_html=True)
-    if st.button("🏠   Yeni Sohbet", use_container_width=True):
-        st.session_state.mesajlar = []
-        st.rerun()
-    st.session_state.sesli_oku = st.toggle("🔊 Sesli Cevap Ver", value=st.session_state.sesli_oku)
-    st.markdown(f"<div style='margin-top:60px;border-top:1px solid rgba(251,191,36,0.25);padding-top:12px;'><b>👑 {st.session_state.isim}</b> <span style='background:#fbbf24;color:#000;font-size:0.7rem;padding:1px 6px;border-radius:6px;font-weight:800;'>GOLD</span><br><span style='color:#4ade80;font-size:0.8rem;'>● Çevrimiçi</span></div>", unsafe_allow_html=True)
+    for ikon, ad in [("🏠", "Yeni Sohbet"), ("🕒", "Sohbetlerim"), ("🖼️", "Görsel Fikirleri"), ("</>", "Kodlama"), ("⚙️", "Ayarlar")]:
+        if st.button(f"{ikon}   {ad}", use_container_width=True):
+            if ad == "Yeni Sohbet":
+                st.session_state.mesajlar = []
+            st.session_state.sayfa = ad
+            st.rerun()
+    st.markdown("---")
+    st.session_state.sesli_oku = st.toggle("🔊 Pürüzsüz Sesli Cevap", value=st.session_state.sesli_oku)
+    st.markdown(f"<div style='margin-top:45px;border-top:1px solid rgba(251,191,36,0.25);padding-top:12px;'><b>👑 {st.session_state.isim}</b> <span style='background:#fbbf24;color:#000;font-size:0.7rem;padding:1px 6px;border-radius:6px;font-weight:800;'>VIP GOLD</span><br><span style='color:#4ade80;font-size:0.8rem;'>● Çevrimiçi</span></div>", unsafe_allow_html=True)
 
-st.markdown("<div style='text-align:center;padding:10px;'><div style='font-size:2.4rem;color:#fbbf24;'>☪️</div><div style='font-size:2.8rem;font-weight:900;font-style:italic;line-height:1;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:1.3rem;color:#fbbf24;'>GOLD</span></div></div>", unsafe_allow_html=True)
+st.markdown("<div style='text-align:center;padding:12px;'><div style='font-size:2.5rem;color:#fbbf24;text-shadow:0 0 20px #f59e0b;'>☪️</div><div style='font-size:3rem;font-weight:900;font-style:italic;line-height:1;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:1.5rem;color:#fbbf24;'>GOLD</span></div><div style='color:#cbd5e1;margin-top:6px;'>——— &nbsp; Sesli ve Sınırsız Yapay Zekânın Zirvesi. &nbsp; ———</div></div>", unsafe_allow_html=True)
+
+if st.session_state.sayfa == "Ayarlar":
+    st.session_state.isim = st.text_input("Ekranda Görünecek İsmin:", value=st.session_state.isim)
+    if st.button("💾 Kaydet ve Dön"):
+        st.session_state.sayfa = "Yeni Sohbet"
+        st.rerun()
+    st.stop()
+
+if st.session_state.sayfa == "Sohbetlerim":
+    st.info(f"Aktif oturumda {len(st.session_state.mesajlar)} mesaj bulunuyor.")
+    if st.button("🏠 Sohbete Dön"):
+        st.session_state.sayfa = "Yeni Sohbet"
+        st.rerun()
+    st.stop()
+
+komut = None
+if not st.session_state.mesajlar:
+    st.markdown(f"<div style='background:rgba(10,20,40,0.78);border:1.5px solid rgba(251,191,36,0.55);border-radius:18px;padding:18px;text-align:center;max-width:650px;margin:0 auto 20px auto;'><div style='font-size:1.5rem;font-weight:700;'>💬 Merhaba <span style='color:#fbbf24;'>{st.session_state.isim}</span>! 👑</div><p style='color:#cbd5e1;margin:4px 0 0 0;'>İster yaz, ister mikrofona basıp pürüzsüz sesli sohbet et!</p></div>", unsafe_allow_html=True)
+    c1, c2, c3, c4 = st.columns(4)
+    with c1:
+        if st.button("🤖\nYeni Sohbet\nSoru sor, sohbet et", use_container_width=True):
+            komut = "Selam TRZekaAI GOLD! Bugün hangi konuda bana yardımcı olabilirsin?"
+    with c2:
+        if st.button("🖼️\nGörsel Fikirleri\nHayal et, tasarla", use_container_width=True):
+            komut = "Bana yapay zeka görsel araçları için efsane bir Atatürk ve Türk Bayrağı sahnesi tarifi yazar mısın?"
+    with c3:
+        if st.button("</>\nKodlama\nKod yaz, geliştir", use_container_width=True):
+            komut = "Bana sıfırdan modern bir web sitesi veya oyun yapmak için kısa ve net bir yol haritası ver."
+    with c4:
+        if st.button("⚙️\nAyarlar\nDeneyimi özelleştir", use_container_width=True):
+            st.session_state.sayfa = "Ayarlar"
+            st.rerun()
 
 for m in st.session_state.mesajlar:
     with st.chat_message(m["rol"]):
         st.markdown(m["icerik"])
+        if m.get("ses"):
+            st.audio(m["ses"], format="audio/mp3")
 
 ses_kaydi = st.audio_input("🎙️ Bas Konuş (Sesli Sohbet):")
 yazili_metin = st.chat_input("Mesajını yaz...")
+aktif_girdi = komut or ses_kaydi or yazili_metin
 
-if ses_kaydi or yazili_metin:
+if aktif_girdi:
     if time.time() - st.session_state.zaman < 1.5:
         st.stop()
     st.session_state.zaman = time.time()
 
-    kullanici_gosterim = "🎙️ *(Sesli Mesaj)*" if ses_kaydi else yazili_metin
+    kullanici_gosterim = "🎙️ *(Sesli Mesaj)*" if ses_kaydi else aktif_girdi
     st.session_state.mesajlar.append({"rol": "user", "icerik": kullanici_gosterim})
     with st.chat_message("user"):
         st.markdown(kullanici_gosterim)
 
-    icerik = types.Part.from_bytes(data=ses_kaydi.getvalue(), mime_type="audio/wav") if ses_kaydi else yazili_metin
+    icerik = types.Part.from_bytes(data=ses_kaydi.getvalue(), mime_type="audio/wav") if ses_kaydi else aktif_girdi
 
     with st.chat_message("assistant"):
         with st.spinner("⚡ Düşünüyor..."):
@@ -65,13 +111,16 @@ if ses_kaydi or yazili_metin:
                 model="gemini-3.5-flash-lite",
                 contents=icerik,
                 config=types.GenerateContentConfig(
-                    system_instruction="Sen TRZekaAI GOLD'sun. Gerçek insan gibi samimi ('kankam', 'reisim' gibi) ve akıcı Türkçe konuş. ÇOK ÖNEMLİ: Basit selamlaşmalara ve kısa sorulara 1-2 cümlelik kısa, net ve hızlı cevap ver; asla gereksiz uzatma.",
+                    system_instruction="Sen TRZekaAI GOLD'sun. Gerçek insan gibi samimi ('kankam', 'reisim' gibi) ve akıcı Türkçe konuş. Kısa sorulara 1-2 cümlelik net cevap ver, detaylı istenirse açıklayıcı ol.",
                     temperature=0.7,
-                    max_output_tokens=600
+                    max_output_tokens=800
                 )
             )
             st.markdown(cevap.text)
-            st.session_state.mesajlar.append({"rol": "assistant", "icerik": cevap.text})
-            if st.session_state.sesli_oku:
-                turkce_seslendir(cevap.text)
-# HIZLI_GOLD_BITTI
+            ses_verisi = net_ses_olustur(cevap.text).getvalue() if st.session_state.sesli_oku else None
+            if ses_verisi:
+                st.audio(ses_verisi, format="audio/mp3", autoplay=True)
+            st.session_state.mesajlar.append({"rol": "assistant", "icerik": cevap.text, "ses": ses_verisi})
+            if komut:
+                st.rerun()
+# GOLD_FINAL_BITTI
