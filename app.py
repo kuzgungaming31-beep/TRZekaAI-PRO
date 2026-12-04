@@ -27,7 +27,7 @@ if not API_KEY:
 
 client = genai.Client(api_key=API_KEY)
 
-CHAT_MODEL = "gemini-3.8-flash"
+CHAT_MODEL = "gemini-2.5-flash"
 VOICE_MODEL = "gemini-3.8-flash-tts"
 
 SYSTEM_PROMPT = """
