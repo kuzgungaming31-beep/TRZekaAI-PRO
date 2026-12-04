@@ -1,14 +1,14 @@
-import io
+import asyncio
 import time
+import edge_tts
 import streamlit as st
-from gtts import gTTS
 from google import genai
 from google.genai import types
 
 st.set_page_config(page_title="TRZekaAI GOLD PRO", page_icon="👑", layout="wide")
 client = genai.Client(api_key=st.secrets["API_KEY"])
 
-for k, v in [("mesajlar", []), ("sayfa", "Yeni Sohbet"), ("zaman", 0.0), ("isim", "Burak"), ("sesli_oku", True)]:
+for k, v in [("mesajlar", []), ("sayfa", "Yeni Sohbet"), ("zaman", 0.0), ("isim", "Burak"), ("sesli_oku", True), ("ses_secimi", "tr-TR-AhmetNeural")]:
     if k not in st.session_state:
         st.session_state[k] = v
 
@@ -29,13 +29,17 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-def net_ses_olustur(metin):
+async def hizli_ses_uret(metin, ses_kodu):
     temiz = metin.replace("*", "").replace("#", "").replace("`", "")
-    ses_dosyasi = io.BytesIO()
-    tts = gTTS(text=temiz, lang="tr", slow=False)
-    tts.write_to_fp(ses_dosyasi)
-    ses_dosyasi.seek(0)
-    return ses_dosyasi
+    iletisim = edge_tts.Communicate(temiz, ses_kodu, rate="+18%")
+    ses_verisi = b""
+    async for parca in iletisim.stream():
+        if parca["type"] == "audio":
+            ses_verisi += parca["data"]
+    return ses_verisi
+
+def seslendir(metin, ses_kodu):
+    return asyncio.run(hizli_ses_uret(metin, ses_kodu))
 
 with st.sidebar:
     st.markdown("<div style='background:linear-gradient(135deg,rgba(185,28,28,0.45),rgba(10,20,40,0.95),rgba(245,158,11,0.35));border:1.5px solid #fbbf24;border-radius:14px;padding:12px;text-align:center;margin-bottom:14px;'><div style='font-size:1.3rem;'>☪️</div><div style='font-size:1.2rem;font-weight:900;font-style:italic;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:0.7rem;background:#fbbf24;color:#000;padding:2px 6px;border-radius:6px;'>GOLD</span></div></div>", unsafe_allow_html=True)
@@ -46,8 +50,10 @@ with st.sidebar:
             st.session_state.sayfa = ad
             st.rerun()
     st.markdown("---")
-    st.session_state.sesli_oku = st.toggle("🔊 Pürüzsüz Sesli Cevap", value=st.session_state.sesli_oku)
-    st.markdown(f"<div style='margin-top:45px;border-top:1px solid rgba(251,191,36,0.25);padding-top:12px;'><b>👑 {st.session_state.isim}</b> <span style='background:#fbbf24;color:#000;font-size:0.7rem;padding:1px 6px;border-radius:6px;font-weight:800;'>VIP GOLD</span><br><span style='color:#4ade80;font-size:0.8rem;'>● Çevrimiçi</span></div>", unsafe_allow_html=True)
+    st.session_state.sesli_oku = st.toggle("🔊 Sesli Cevap", value=st.session_state.sesli_oku)
+    secim = st.radio("🎙️ Ses Tonu:", ["Erkek (Ahmet)", "Kadın (Emel)"], horizontal=True)
+    st.session_state.ses_secimi = "tr-TR-AhmetNeural" if "Ahmet" in secim else "tr-TR-EmelNeural"
+    st.markdown(f"<div style='margin-top:30px;border-top:1px solid rgba(251,191,36,0.25);padding-top:12px;'><b>👑 {st.session_state.isim}</b> <span style='background:#fbbf24;color:#000;font-size:0.7rem;padding:1px 6px;border-radius:6px;font-weight:800;'>VIP GOLD</span><br><span style='color:#4ade80;font-size:0.8rem;'>● Çevrimiçi</span></div>", unsafe_allow_html=True)
 
 st.markdown("<div style='text-align:center;padding:12px;'><div style='font-size:2.5rem;color:#fbbf24;text-shadow:0 0 20px #f59e0b;'>☪️</div><div style='font-size:3rem;font-weight:900;font-style:italic;line-height:1;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:1.5rem;color:#fbbf24;'>GOLD</span></div><div style='color:#cbd5e1;margin-top:6px;'>——— &nbsp; Sesli ve Sınırsız Yapay Zekânın Zirvesi. &nbsp; ———</div></div>", unsafe_allow_html=True)
 
@@ -67,11 +73,11 @@ if st.session_state.sayfa == "Sohbetlerim":
 
 komut = None
 if not st.session_state.mesajlar:
-    st.markdown(f"<div style='background:rgba(10,20,40,0.78);border:1.5px solid rgba(251,191,36,0.55);border-radius:18px;padding:18px;text-align:center;max-width:650px;margin:0 auto 20px auto;'><div style='font-size:1.5rem;font-weight:700;'>💬 Merhaba <span style='color:#fbbf24;'>{st.session_state.isim}</span>! 👑</div><p style='color:#cbd5e1;margin:4px 0 0 0;'>İster yaz, ister mikrofona basıp pürüzsüz sesli sohbet et!</p></div>", unsafe_allow_html=True)
+    st.markdown(f"<div style='background:rgba(10,20,40,0.78);border:1.5px solid rgba(251,191,36,0.55);border-radius:18px;padding:18px;text-align:center;max-width:650px;margin:0 auto 20px auto;'><div style='font-size:1.5rem;font-weight:700;'>💬 Merhaba <span style='color:#fbbf24;'>{st.session_state.isim}</span>! 👑</div><p style='color:#cbd5e1;margin:4px 0 0 0;'>İster yaz, ister mikrofona basıp hızlı ve net sesli sohbet et!</p></div>", unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         if st.button("🤖\nYeni Sohbet\nSoru sor, sohbet et", use_container_width=True):
-            komut = "Selam TRZekaAI GOLD! Bugün hangi konuda bana yardımcı olabilirsin?"
+            komut = "Selam, bugün hangi konuda bana yardımcı olabilirsin?"
     with c2:
         if st.button("🖼️\nGörsel Fikirleri\nHayal et, tasarla", use_container_width=True):
             komut = "Bana yapay zeka görsel araçları için efsane bir Atatürk ve Türk Bayrağı sahnesi tarifi yazar mısın?"
@@ -111,16 +117,16 @@ if aktif_girdi:
                 model="gemini-3.5-flash-lite",
                 contents=icerik,
                 config=types.GenerateContentConfig(
-                    system_instruction="Sen TRZekaAI GOLD'sun. Gerçek insan gibi samimi ('kankam', 'reisim' gibi) ve akıcı Türkçe konuş. Kısa sorulara 1-2 cümlelik net cevap ver, detaylı istenirse açıklayıcı ol.",
-                    temperature=0.7,
-                    max_output_tokens=800
+                    system_instruction="Sen TRZekaAI GOLD'sun. Düzgün, doğal, net ve akıcı Türkçe konuş. Yapay veya sulu hitaplar ('reisim', 'kankam' vb.) kullanma; doğrudan konuya gir. Kısa sorulara 1-2 cümlelik net cevap ver.",
+                    temperature=0.6,
+                    max_output_tokens=600
                 )
             )
             st.markdown(cevap.text)
-            ses_verisi = net_ses_olustur(cevap.text).getvalue() if st.session_state.sesli_oku else None
+            ses_verisi = seslendir(cevap.text, st.session_state.ses_secimi) if st.session_state.sesli_oku else None
             if ses_verisi:
                 st.audio(ses_verisi, format="audio/mp3", autoplay=True)
             st.session_state.mesajlar.append({"rol": "assistant", "icerik": cevap.text, "ses": ses_verisi})
             if komut:
                 st.rerun()
-# GOLD_FINAL_BITTI
+# GOLD_EDGE_BITTI
