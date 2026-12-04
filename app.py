@@ -11,7 +11,6 @@ from google.genai import types
 st.set_page_config(page_title="TRZekaAI GOLD ULTRA", page_icon="👑", layout="wide")
 client = genai.Client(api_key=st.secrets["API_KEY"])
 
-# --- HESAP YÖNETİMİ ---
 KULLANICI_DOSYASI = "kullanicilar.json"
 
 def kullanicilari_yukle():
@@ -49,7 +48,6 @@ for k, v in [
     if k not in st.session_state:
         st.session_state[k] = v
 
-# --- VIP GOLD TASARIM (MESAJ KUTUSU HER ZAMAN GÖRÜNÜR) ---
 st.markdown("""
 <style>
     #MainMenu, .stDeployButton, div[class*="viewerBadge"] { display: none !important; }
@@ -105,7 +103,6 @@ st.markdown("""
         border-radius: 18px;
         padding: 12px 16px;
     }
-    /* Mesaj Yazma Kutusu Her Zaman Altta ve Görünür */
     div[data-testid="stBottom"] {
         background: linear-gradient(180deg, transparent, #050a14 35%) !important;
         padding-bottom: 12px !important;
@@ -123,7 +120,6 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# --- GİRİŞ / KAYIT EKRANI ---
 if not st.session_state.giris_yapildi:
     st.markdown("<div style='text-align:center;padding:24px;'><div style='font-size:3.2rem;color:#fbbf24;'>☪️</div><div style='font-size:3rem;font-weight:900;font-style:italic;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:1.5rem;color:#fbbf24;'>GOLD</span></div><p style='color:#cbd5e1;'>Hesabına giriş yap veya saniyeler içinde yeni hesap oluştur</p></div>", unsafe_allow_html=True)
     _, orta, _ = st.columns([1, 2, 1])
@@ -155,7 +151,6 @@ if not st.session_state.giris_yapildi:
                     st.error("❌ Bu kullanıcı adı zaten alınmış!")
     st.stop()
 
-# --- YARDIMCI MOTORLAR ---
 async def hizli_ses_uret(metin, ses_kodu):
     temiz = metin.replace("*", "").replace("#", "").replace("`", "")[:600]
     iletisim = edge_tts.Communicate(temiz, ses_kodu, rate="+18%")
@@ -182,7 +177,6 @@ def resim_olustur(istek):
             return parca.inline_data.data
     return None
 
-# --- SOL YAN MENÜ ---
 with st.sidebar:
     st.markdown("<div style='background:linear-gradient(135deg,rgba(185,28,28,0.45),rgba(10,20,40,0.95),rgba(245,158,11,0.35));border:1.5px solid #fbbf24;border-radius:14px;padding:12px;text-align:center;margin-bottom:14px;'><div style='font-size:1.4rem;'>☪️</div><div style='font-size:1.25rem;font-weight:900;font-style:italic;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:0.7rem;background:#fbbf24;color:#000;padding:2px 6px;border-radius:6px;font-weight:900;'>GOLD</span></div></div>", unsafe_allow_html=True)
 
@@ -207,10 +201,8 @@ with st.sidebar:
         st.session_state.mesajlar = []
         st.rerun()
 
-# --- ÜST BAŞLIK ---
 st.markdown("<div style='text-align:center;padding:8px 0 14px 0;'><div style='font-size:2.4rem;color:#fbbf24;'>☪️</div><div style='font-size:2.9rem;font-weight:900;font-style:italic;line-height:1;'>TRZeka<span style='color:#fbbf24;'>AI</span> <span style='font-size:1.4rem;color:#fbbf24;'>GOLD</span></div></div>", unsafe_allow_html=True)
 
-# --- ÖZEL RESİM STÜDYOSU SAYFASI ---
 if st.session_state.sayfa == "Resim Stüdyosu":
     st.markdown("### 🎨 TRZekaAI GOLD Resim Stüdyosu")
     tarif = st.text_area("Nasıl bir resim çizmemi istersin?", placeholder="Örn: İstanbul Boğazı üzerinde gün batımında uçan fütüristik Türk jetleri, sinematik 4K")
@@ -220,3 +212,6 @@ if st.session_state.sayfa == "Resim Stüdyosu":
                 try:
                     img_data = resim_olustur(tarif)
                     if img_data:
+                        st.image(img_data, use_container_width=True)
+                        st.download_button("⬇️ Resmi İndir", data=img_data, file_name="trzekaai_studyo.png", mime="image/png", use_container_width=True)
+                    else:
